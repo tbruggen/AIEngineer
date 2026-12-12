@@ -1,0 +1,14 @@
+# Virtual environments
+.venv/
+venv/
+*.venv/
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Tooling / OS noise
+.idea/
+.vscode/
+.DS_Store
