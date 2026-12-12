@@ -1,0 +1,2 @@
+{"ts": "2026-12-12T09:01:22Z", "level": "INFO", "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}
+{"ts": "2026-12-12T09:01:25Z", "level": "ERROR", "model": "mistral-large", "tokens_in": 0, "tokens_out": 0, "latency_ms": 143}

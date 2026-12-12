@@ -15,7 +15,8 @@ Each week folder is self-contained and uses its own virtual environment:
 ```bat
 cd week1
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate (Windows)
+source .venv/bin/activate (Linux)
 pip install pytest
 python textstats.py ger.txt -n 5
 pytest -v
