@@ -38,3 +38,6 @@ class LogEntry:
                 if entry is not None:
                     entries.append(entry)
         return entries
+
+    def __post_init__(self) -> None:
+        ... # Optional: Add any post-initialization validation here if needed
