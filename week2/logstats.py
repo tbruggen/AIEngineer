@@ -40,4 +40,11 @@ class LogEntry:
         return entries
 
     def __post_init__(self) -> None:
-        ... # Optional: Add any post-initialization validation here if needed
+        for field in ("ts", "level", "model"):
+            value = getattr(self, field)
+            if not isinstance(value, str):
+                raise TypeError(f"{field} must be str, got {type(value).__name__}")
+        for field in ("tokens_in", "tokens_out", "latency_ms"):
+            value = getattr(self, field)
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise TypeError(f"{field} must be int, got {type(value).__name__}")
