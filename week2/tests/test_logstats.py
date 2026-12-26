@@ -33,5 +33,5 @@ def test_value_type_mismatch_returns_none():
 
 
 def test_parse_example_json():
-    assert len(LogEntry.parse_file("models.json")) == 2
+    assert len(list(LogEntry.parse_file("models.json"))) == 6
 

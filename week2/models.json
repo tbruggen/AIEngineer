@@ -1,2 +1,8 @@
-{"ts": "2026-12-12T09:01:22Z", "level": "INFO", "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}
-{"ts": "2026-12-12T09:01:25Z", "level": "ERROR", "model": "mistral-large", "tokens_in": 0, "tokens_out": 0, "latency_ms": 143}
+{"ts": "2026-12-24T09:01:22Z", "level": "INFO", "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}
+{"ts": "2026-12-24T09:01:25Z", "level": "ERROR", "model": "mistral-large", "tokens_in": 0, "tokens_out": 0, "latency_ms": 143}
+{"ts": "2026-12-24T09:02:10Z", "level": "INFO", "model": "mistral-small", "tokens_in": 120, "tokens_out": 90, "latency_ms": 451}
+this line is not json
+{"ts": "2026-12-24T09:03:44Z", "level": "WARNING", "model": "mistral-large", "tokens_in": 85, "tokens_out": 210, "latency_ms": 605}
+{"ts": "2026-12-24T09:05:02Z", "level": "INFO", "model": "mistral-small", "tokens_in": 340, "tokens_out": 415, "latency_ms": 1024}
+{"ts": "2026-12-24T09:06:30Z", "level": "INFO", "tokens_in": 50, "tokens_out": 20, "latency_ms": 199}
+{"ts": "2026-12-24T09:07:19Z", "level": "ERROR", "model": "mistral-small", "tokens_in": 12, "tokens_out": 8, "latency_ms": 98}
