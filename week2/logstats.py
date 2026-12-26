@@ -127,7 +127,7 @@ def print_summary(stats: dict[str, ModelStats]) -> None:
 
     if stats:
         print(f"{'model':<20} {'entries':>10} {'tok_in':>12} {'tok_out':>12} {'avg_latency_ms':>18}")
-        print("=" * 76)
+        
         for model_stats in sorted(
             stats.values(),
             key=lambda s: (-(s.total_tokens_in + s.total_tokens_out), s.model),
