@@ -1,5 +1,9 @@
 # tests/test_logstats.py
-from logstats import LogEntry
+from dataclasses import FrozenInstanceError
+
+import pytest
+
+from logstats import LogEntry, ModelStats, filter_errors, print_summary, summarize_by_model
 
 def test_parse_line_valid():
     line = '{"ts": "2026-12-12T09:01:22Z", "level": "INFO", "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}'
@@ -34,4 +38,43 @@ def test_value_type_mismatch_returns_none():
 
 def test_parse_example_json():
     assert len(list(LogEntry.parse_file("models.json"))) == 6
+
+
+def test_filter_errors_accepts_list():
+    info = LogEntry(ts='t', level='INFO', model='m', tokens_in=1, tokens_out=2, latency_ms=3)
+    error = LogEntry(ts='t', level='ERROR', model='m', tokens_in=1, tokens_out=2, latency_ms=3)
+    assert filter_errors([info, error]) == [error]
+
+
+def test_summarize_by_model_accepts_list():
+    entry = LogEntry(ts='t', level='ERROR', model='m', tokens_in=1, tokens_out=2, latency_ms=3)
+    assert summarize_by_model([entry]) == {
+        'm': ModelStats(model='m', entries=1, total_tokens_in=1, total_tokens_out=2, avg_latency_ms=3.0)
+    }
+
+
+def test_model_stats_frozen():
+    stats = ModelStats(model='m', entries=1, total_tokens_in=1, total_tokens_out=2, avg_latency_ms=3.0)
+    with pytest.raises(FrozenInstanceError):
+        setattr(stats, 'entries', 99)
+
+
+def test_print_summary_output(capsys):
+    stats = {
+        'a': ModelStats(model='a', entries=1, total_tokens_in=10, total_tokens_out=20, avg_latency_ms=100.0),
+        'b': ModelStats(model='b', entries=2, total_tokens_in=5, total_tokens_out=5, avg_latency_ms=50.0),
+    }
+    print_summary(stats)
+    assert capsys.readouterr().out == (
+        'model                   entries       tok_in      tok_out     avg_latency_ms\n'
+        '============================================================================\n'
+        'a                             1           10           20              100.0\n'
+        'b                             2            5            5               50.0\n'
+        'total: 3 entries, 40 tokens, 66.7 ms avg latency\n'
+    )
+
+
+def test_print_summary_empty(capsys):
+    print_summary({})
+    assert capsys.readouterr().out == 'total: 0 entries, 0 tokens, 0.0 ms avg latency\n'
 

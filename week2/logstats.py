@@ -1,7 +1,7 @@
 # logstats.py — starter skeleton
 import argparse
 import json
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import reduce
 
@@ -50,7 +50,7 @@ class LogEntry:
             if not isinstance(value, int) or isinstance(value, bool):
                 raise TypeError(f"{field} must be int, got {type(value).__name__}")
 
-@dataclass
+@dataclass(frozen=True)
 class ModelStats:
     model: str
     entries: int
@@ -58,22 +58,17 @@ class ModelStats:
     total_tokens_out: int
     avg_latency_ms: float
 
-"""Aggregate a JSON-lines log file per model: entries, tokens, avg latency.
 
-    Optionally keep only entries matching the given level and/or model.
-    """
-
-    
-def filter_errors(entries: Iterator[LogEntry]) -> list[LogEntry]:   
-    """Filter out entries with level "ERROR"."""
+def filter_errors(entries: Iterable[LogEntry]) -> list[LogEntry]:
+    """Return only the entries with level "ERROR"."""
     return [entry for entry in entries if entry.level == "ERROR"]
                
        
-def total_tokens(entries: Iterator[LogEntry]) -> int:
+def total_tokens(entries: Iterable[LogEntry]) -> int:
     """Return the total number of tokens (in + out) across all entries."""
     return sum(entry.tokens_in + entry.tokens_out for entry in entries)
 
-def summarize_by_model(entries: Iterator[LogEntry]) -> dict[str, ModelStats]:
+def summarize_by_model(entries: Iterable[LogEntry]) -> dict[str, ModelStats]:
     """Return a dictionary mapping model names to ModelStats.
 
     Streams entries through reduce; only per-model totals are kept in memory.
@@ -105,13 +100,21 @@ def summarize_by_model(entries: Iterator[LogEntry]) -> dict[str, ModelStats]:
 
 def print_summary(stats: dict[str, ModelStats]) -> None:
     """Print a summary of ModelStats, sorted by total tokens descending."""
-    print(f"{'Model':<20} {'Entries':<10} {'Tokens In':<12} {'Tokens Out':<12} {'Avg Latency (ms)':<18}")
-    print("=" * 72)
-    for model_stats in sorted(
-        stats.values(),
-        key=lambda s: (-(s.total_tokens_in + s.total_tokens_out), s.model),
-    ):
-        print(f"{model_stats.model:<20} {model_stats.entries:<10} {model_stats.total_tokens_in:<12} {model_stats.total_tokens_out:<12} {model_stats.avg_latency_ms:<18.2f}")
+    entries_total = sum(s.entries for s in stats.values())
+    tokens_total = sum(s.total_tokens_in + s.total_tokens_out for s in stats.values())
+    latency_total = sum(s.avg_latency_ms * s.entries for s in stats.values())
+    avg_latency = latency_total / entries_total if entries_total else 0.0
+
+    if stats:
+        print(f"{'model':<20} {'entries':>10} {'tok_in':>12} {'tok_out':>12} {'avg_latency_ms':>18}")
+        print("=" * 76)
+        for model_stats in sorted(
+            stats.values(),
+            key=lambda s: (-(s.total_tokens_in + s.total_tokens_out), s.model),
+        ):
+            print(f"{model_stats.model:<20} {model_stats.entries:>10} {model_stats.total_tokens_in:>12} {model_stats.total_tokens_out:>12} {model_stats.avg_latency_ms:>18.1f}")
+
+    print(f"total: {entries_total} entries, {tokens_total} tokens, {avg_latency:.1f} ms avg latency")
 
 
 
