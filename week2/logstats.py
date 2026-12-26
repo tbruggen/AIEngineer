@@ -79,7 +79,10 @@ def main(path: str, level: str | None = None, model: str | None = None) -> None:
             str(agg["tok_out"]),
             f"{agg['latency_sum'] / agg['entries']:.1f}",
         )
-        for name, agg in sorted(stats.items())
+        for name, agg in sorted(
+            stats.items(),
+            key=lambda item: (-(item[1]["tok_in"] + item[1]["tok_out"]), item[0]),
+        )
     ]
 
     if not rows:
