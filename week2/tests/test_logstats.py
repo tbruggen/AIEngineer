@@ -3,7 +3,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from logstats import LogEntry, ModelStats, filter_errors, print_summary, summarize_by_model
+from logstats import LogEntry, ModelStats, filter_errors, print_summary, summarize_by_model, total_tokens
 
 def test_parse_line_valid():
     line = '{"ts": "2026-12-12T09:01:22Z", "level": "INFO", "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}'
@@ -77,4 +77,16 @@ def test_print_summary_output(capsys):
 def test_print_summary_empty(capsys):
     print_summary({})
     assert capsys.readouterr().out == 'total: 0 entries, 0 tokens, 0.0 ms avg latency\n'
+
+
+def test_total_tokens():
+    entries = [
+        LogEntry(ts='t', level='INFO', model='a', tokens_in=1, tokens_out=2, latency_ms=3),
+        LogEntry(ts='t', level='ERROR', model='b', tokens_in=10, tokens_out=20, latency_ms=30),
+    ]
+    assert total_tokens(entries) == 33
+
+
+def test_total_tokens_empty():
+    assert total_tokens([]) == 0
 
