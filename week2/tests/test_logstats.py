@@ -30,7 +30,7 @@ def test_parse_line_missing_field_returns_none():
     assert LogEntry.parse_line('{"ts": "2026-12-12T09:01:22Z", "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}') is None
     assert LogEntry.parse_line('{"level": "INFO", "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}') is None
 
-def test_value_type_mismatch_returns_none():    
+def test_value_type_mismatch_returns_none():
     assert LogEntry.parse_line('{"ts": "2026-12-12T09:01:22Z", "level": 1, "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}') is None
     assert LogEntry.parse_line('{"ts": "2026-12-12T09:01:22Z", "level": "INFO", "model": "mistral-large", "tokens_in": True, "tokens_out": 540, "latency_ms": 812}') is None
 
@@ -66,7 +66,7 @@ def test_print_summary_output(capsys):
     }
     print_summary(stats)
     assert capsys.readouterr().out == (
-        'model                   entries       tok_in      tok_out     avg_latency_ms\n'        
+        'model                   entries       tok_in      tok_out     avg_latency_ms\n'
         'a                             1           10           20              100.0\n'
         'b                             2            5            5               50.0\n'
         'total: 3 entries, 40 tokens, 66.7 ms avg latency\n'
