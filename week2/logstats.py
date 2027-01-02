@@ -155,8 +155,8 @@ def main(path: str, level: str | None = None, model: str | None = None) -> int:
 
     try:
         stats = summarize_by_model(entries)
-    except FileNotFoundError as e:
-        print(f"Error parsing log file: {e}")
+    except OSError as e:
+        print(f"Error reading log file: {e}", file=sys.stderr)
         return 1
 
     print_summary(stats)

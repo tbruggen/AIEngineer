@@ -93,3 +93,10 @@ def test_total_tokens_empty():
 def test_main_missing_file_returns_error(tmp_path):
     assert main(str(tmp_path / "missing.json")) == 1
 
+
+def test_main_directory_returns_error(tmp_path, capsys):
+    assert main(str(tmp_path)) == 1
+    captured = capsys.readouterr()
+    assert "Error reading log file:" in captured.err
+    assert str(tmp_path) in captured.err
+
