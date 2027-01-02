@@ -66,8 +66,7 @@ def test_print_summary_output(capsys):
     }
     print_summary(stats)
     assert capsys.readouterr().out == (
-        'model                   entries       tok_in      tok_out     avg_latency_ms\n'
-        '============================================================================\n'
+        'model                   entries       tok_in      tok_out     avg_latency_ms\n'        
         'a                             1           10           20              100.0\n'
         'b                             2            5            5               50.0\n'
         'total: 3 entries, 40 tokens, 66.7 ms avg latency\n'

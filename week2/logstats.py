@@ -69,7 +69,7 @@ def total_tokens(entries: Iterable[LogEntry]) -> int:
     return sum(entry.tokens_in + entry.tokens_out for entry in entries)
 
 
-def summarize_by_model_using_list_comprehension(entries: Iterable[LogEntry]) -> dict[str, ModelStats]:
+def summarize_by_model(entries: Iterable[LogEntry]) -> dict[str, ModelStats]:
     """Return a dictionary mapping model names to ModelStats.
 
     This implementation uses list comprehensions and is less memory-efficient.
@@ -88,7 +88,7 @@ def summarize_by_model_using_list_comprehension(entries: Iterable[LogEntry]) -> 
         for model, group in grouped.items()
     }
 
-def summarize_by_model(entries: Iterable[LogEntry]) -> dict[str, ModelStats]:
+def summarize_by_model_streaming(entries: Iterable[LogEntry]) -> dict[str, ModelStats]:
     """Return a dictionary mapping model names to ModelStats.
 
     Streams entries through reduce; only per-model totals are kept in memory.
@@ -149,7 +149,7 @@ def main(path: str, level: str | None = None, model: str | None = None) -> None:
         entries = (entry for entry in entries if entry.level == level)
     if model is not None:
         entries = (entry for entry in entries if entry.model == model)
-    stats = summarize_by_model_using_list_comprehension(entries)
+    stats = summarize_by_model(entries)
     print_summary(stats)
 
 
