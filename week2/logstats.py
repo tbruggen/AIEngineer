@@ -144,6 +144,8 @@ def main(path: str, level: str | None = None, model: str | None = None) -> int:
     """Aggregate a JSON-lines log file per model: entries, tokens, avg latency.
 
     Optionally keep only entries matching the given level and/or model.
+
+    Returns 0 on success, 1 if the file cannot be read.
     """
     entries = LogEntry.parse_file(path)
     if level is not None:
