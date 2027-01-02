@@ -4,6 +4,7 @@ import json
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import reduce
+import sys
 
 @dataclass(frozen=True)
 class LogEntry:
@@ -138,7 +139,7 @@ def print_summary(stats: dict[str, ModelStats]) -> None:
 
 
 
-def main(path: str, level: str | None = None, model: str | None = None) -> None:
+def main(path: str, level: str | None = None, model: str | None = None) -> int:
     
     """Aggregate a JSON-lines log file per model: entries, tokens, avg latency.
 
@@ -149,9 +150,16 @@ def main(path: str, level: str | None = None, model: str | None = None) -> None:
         entries = (entry for entry in entries if entry.level == level)
     if model is not None:
         entries = (entry for entry in entries if entry.model == model)
-    stats = summarize_by_model(entries)
+
+    try:
+        stats = summarize_by_model(entries)
+    except FileNotFoundError as e:
+        print(f"Error parsing log file: {e}")
+        return 1
+
     print_summary(stats)
 
+    return 0
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -161,4 +169,4 @@ if __name__ == "__main__":
     parser.add_argument("--level", help="only include entries with this level (e.g. INFO)")
     parser.add_argument("--model", help="only include entries for this model (e.g. mistral-large)")
     args = parser.parse_args()
-    main(args.path, level=args.level, model=args.model)
+    sys.exit(main(args.path, level=args.level, model=args.model))

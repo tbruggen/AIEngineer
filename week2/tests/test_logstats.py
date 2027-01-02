@@ -3,7 +3,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from logstats import LogEntry, ModelStats, filter_errors, print_summary, summarize_by_model, total_tokens
+from logstats import LogEntry, ModelStats, filter_errors, main, print_summary, summarize_by_model, total_tokens
 
 def test_parse_line_valid():
     line = '{"ts": "2026-12-12T09:01:22Z", "level": "INFO", "model": "mistral-large", "tokens_in": 210, "tokens_out": 540, "latency_ms": 812}'
@@ -88,4 +88,8 @@ def test_total_tokens():
 
 def test_total_tokens_empty():
     assert total_tokens([]) == 0
+
+
+def test_main_missing_file_returns_error(tmp_path):
+    assert main(str(tmp_path / "missing.json")) == 1
 
